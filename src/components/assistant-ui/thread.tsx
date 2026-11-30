@@ -98,7 +98,7 @@ function StarterQuestions() {
     );
 }
 
-const verifyingLabel = "Verifying…";
+const verifyingLabel = "Sending…";
 
 function UserMessage() {
     const isVerifying = useAuiState((state) => state.message.metadata.isOptimistic === true);
@@ -161,7 +161,7 @@ function TypingIndicator() {
             .to(dots, { opacity: 1, duration: 0.3, stagger: 0.15, ease: "sine.inOut" })
             .to(dots, { opacity: 0.35, duration: 0.3, stagger: 0.15, ease: "sine.inOut" });
     }, { scope: ref, dependencies: [motion?.open, motion?.pageVisible, motion?.reduced], revertOnUpdate: true });
-    return <div role="status" className="chat-waiting"><div ref={ref} className="chat-typing" aria-hidden="true"><span /><span /><span /></div><span>Preparing your reply…</span></div>;
+    return <div role="status" className="chat-waiting"><div ref={ref} className="chat-typing" aria-hidden="true"><span /><span /><span /></div><span>Replying…</span></div>;
 }
 
 export function Thread({ isRunning, isVerifying, expired, verificationError }: { isRunning: boolean; isVerifying: boolean; expired: boolean; verificationError: string | null }) {

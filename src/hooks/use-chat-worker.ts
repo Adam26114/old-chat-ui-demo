@@ -197,7 +197,7 @@ export function useChatWorker(props: ChatbotProp, widgetRef: RefObject<HTMLDivEl
                 case "host-expired":
                     bookingToken = "";
                     if (localStorage.getItem("chat_auth_token") === sessionToken.current) {
-                        localStorage.removeItem("chat_auth_token");
+//                        localStorage.removeItem("chat_auth_token");
                     }
                     sessionToken.current = null;
                     historyToken = null;
