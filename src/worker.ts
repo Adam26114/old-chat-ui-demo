@@ -96,7 +96,12 @@ function connect() {
         previousChatEvent = undefined;
         broadcast({ type: "disconnected" });
     });
-    current.on("expired", () => expireSession("expired"));
+    current.on("expired", () => {
+        if (authenticated) {
+            // because sometimes backend returns "expired" before authentication is completed
+            expireSession("expired");
+        }
+    });
     current.on("logout", (message: string) => broadcast({ type: "logout", message }));
     current.on("trigger", (message: string) => broadcast({ type: "trigger", message }));
     current.connect();
