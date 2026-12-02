@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f9f6f3" />
+    <title>Plush Bellboy Genie · Concierge demo</title>
+    <link rel="stylesheet" href="./viewer.css" />
+    <link rel="stylesheet" href="./demo.css" />
+  </head>
+  <body>
+    <main id="demo" class="demo" hidden>
+      <header class="masthead">
+        <span class="hotel-name">The Fern House</span>
+        <a href="?mode=studio">Turnaround <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="experience" aria-labelledby="demo-title">
+        <div class="portrait">
+          <h1 id="demo-title">Meet the concierge</h1>
+          <div class="stage" id="mascot-stage">
+            <button class="mascot-trigger" type="button" aria-label="Greet the concierge">
+              <img class="mascot-poster" src="./genie-still.png" alt="" draggable="false" />
+              <canvas class="mascot-canvas" aria-hidden="true"></canvas>
+            </button>
+            <span class="sleep-cue" aria-hidden="true">Z</span>
+          </div>
+          <div class="portrait-footer">
+            <output class="pose" id="mascot-pose" aria-label="Mascot state" aria-live="off">Natural</output>
+            <details class="settings">
+              <summary>Demo settings</summary>
+              <div class="settings-fields">
+                <label for="motion-speed">Motion speed</label>
+                <select id="motion-speed">
+                  <option value=".5">0.5×</option>
+                  <option value=".75">0.75×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option>
+                  <option value="1.5">1.5×</option>
+                </select>
+                <label for="sleep-delay">Sleep delay</label>
+                <select id="sleep-delay">
+                  <option value="5000">5 seconds</option>
+                  <option value="15000">15 seconds</option>
+                  <option value="30000">30 seconds</option>
+                  <option value="60000" selected>1 minute</option>
+                  <option value="120000">2 minutes</option>
+                </select>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <section class="chat" aria-labelledby="chat-title">
+          <header class="chat-heading">
+            <p class="demo-label">Demo chat</p>
+            <h2 id="chat-title">How can I help with your stay?</h2>
+          </header>
+          <div class="conversation" id="conversation" role="log" aria-label="Demo conversation" tabindex="0">
+            <p class="message assistant">Welcome to The Fern House. Ask me about check-in, breakfast, or leaving your bags.</p>
+          </div>
+          <form class="composer" id="demo-chat">
+            <label for="demo-message">Your message</label>
+            <div class="composer-row">
+              <textarea id="demo-message" rows="2" maxlength="400" placeholder="What time is check-in?" required></textarea>
+              <button class="send" type="submit">Send</button>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+
+    <main id="turnaround" aria-label="Plush bellboy genie in a lavender studio" hidden>
+      <canvas aria-label="3D plush genie. Drag to rotate or use the camera controls."></canvas>
+      <p role="status">Loading the genie…</p>
+      <a class="return-link" href="./">Concierge demo</a>
+      <nav aria-label="Camera views" hidden>
+        <button data-view="portrait" aria-pressed="true">Portrait</button>
+        <button data-view="side" aria-pressed="false">Side</button>
+        <button data-view="back" aria-pressed="false">Back</button>
+      </nav>
+    </main>
+    <script type="module" src="./demo.js"></script>
+  </body>
+</html>

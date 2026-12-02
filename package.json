@@ -13,7 +13,9 @@
     "preview": "vite preview",
     "preview:landing": "vite preview --config vite.landing.config.ts",
     "typecheck": "tsc --noEmit",
-    "test:ui": "playwright test"
+    "test:ui": "playwright test",
+    "dev:genie": "vite genie --config vite.genie.config.ts",
+    "build:genie": "vite build genie --config vite.genie.config.ts"
   },
   "dependencies": {
     "@assistant-ui/react": "^0.15.22",
@@ -36,6 +38,7 @@
     "remark-gfm": "^4.0.1",
     "socket.io-client": "^4.7.5",
     "tailwind-merge": "^3.7.0",
+    "three": "^0.187.0",
     "uuid": "^10.0.0"
   },
   "devDependencies": {

@@ -1,0 +1,72 @@
+* {
+  box-sizing: border-box;
+}
+body:has(#turnaround:not([hidden])) {
+  margin: 0;
+  background: #c7ace9;
+  color: #34263e;
+  font-family: system-ui, sans-serif;
+}
+#turnaround {
+  height: 100svh;
+  position: relative;
+  overflow: hidden;
+}
+#turnaround canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#turnaround canvas:active {
+  cursor: grabbing;
+}
+#turnaround p,
+#turnaround nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#turnaround p {
+  top: 45%;
+  text-align: center;
+}
+#turnaround nav {
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  padding: 4px;
+  background: #fff9;
+  border: 1px solid #fff9;
+  border-radius: 28px;
+  box-shadow: 0 4px 24px #4931531a;
+}
+#turnaround button {
+  border: 0;
+  background: transparent;
+  color: #45354f;
+  border-radius: 22px;
+  min-height: 40px;
+  padding: 0 18px;
+  font: 500 14px system-ui;
+  cursor: pointer;
+}
+#turnaround button[aria-pressed="true"] {
+  background: #493551;
+  color: white;
+}
+#turnaround button:focus-visible {
+  outline: 2px solid #422361;
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+
+.return-link {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  color: #34263e;
+  text-underline-offset: .25em;
+}
