@@ -5,6 +5,38 @@ const swatches = import.meta.glob("./materials/*.webp", {
   eager: true,
   import: "default",
 });
+const fabricChromaBoosts = new WeakMap();
+
+// Grade tone-mapped linear sRGB. Scaling the distance from neutral keeps
+// luminance and hue direction stable. Limit the scale before channels clip.
+const chromaShader = `
+uniform float genieChromaBoost;
+vec3 boostGenieChroma(vec3 color) {
+  float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  vec3 chroma = color - luma;
+  float above = max(max(chroma.r, chroma.g), chroma.b);
+  float below = -min(min(chroma.r, chroma.g), chroma.b);
+  float gamutScale = min((1.0 - luma) / max(above, 0.0001),
+                         luma / max(below, 0.0001));
+  return color + chroma * clamp(gamutScale - 1.0, 0.0, genieChromaBoost);
+}`;
+const applyChroma = `#include <tonemapping_fragment>
+gl_FragColor.rgb = boostGenieChroma(gl_FragColor.rgb);`;
+
+function gradeMaterial(material, boost) {
+  fabricChromaBoosts.set(material, boost);
+  const compileFabric = material.onBeforeCompile;
+  const fabricKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    compileFabric.call(material, shader, renderer);
+    shader.uniforms.genieChromaBoost = { value: boost };
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${chromaShader}`)
+      .replace("#include <tonemapping_fragment>", applyChroma);
+  };
+  material.customProgramCacheKey = () => fabricKey + "|genie-chroma";
+}
+
 export async function createMaterials() {
   const loader = new T.TextureLoader();
   async function fabric(name, file, repeat, sheen, relief) {
@@ -79,7 +111,7 @@ roughnessFactor = clamp(roughnessFactor + 0.11 * sin(yarnPhase) * resolved,0.2,1
     sheenColor: 0xffcb6d,
     sheenRoughness: 0.45,
   });
-  return {
+  const materials = {
     blue,
     navy,
     ivory,
@@ -93,6 +125,19 @@ roughnessFactor = clamp(roughnessFactor + 0.11 * sin(yarnPhase) * resolved,0.2,1
     piping: felt("Crimson thread", 0xc8233e),
     light: felt("Ivory thread", 0xfff4e7),
   };
+  const boosts = {
+    blue: 0.12,
+    red: 0.12,
+    thread: 0.12,
+    piping: 0.12,
+    gold: 0.08,
+    satin: 0.08,
+    navy: 0.05,
+  };
+  for (const [name, boost] of Object.entries(boosts)) {
+    gradeMaterial(materials[name], boost);
+  }
+  return materials;
 }
 function seeded(seed) {
   let x = seed >>> 0;
@@ -141,11 +186,18 @@ void main(){
 const strandFragment = `
 uniform vec3 fiberColor;
 varying float along, edge, illumination;
+#ifdef GRADE_FLEECE
+${chromaShader}
+#endif
 void main(){
   float coverage=(1.0-smoothstep(0.68,1.0,abs(edge)))*smoothstep(0.0,0.12,along);
   if(coverage<0.18)discard;
   gl_FragColor=vec4(fiberColor*illumination,coverage);
+  #ifdef GRADE_FLEECE
+  ${applyChroma}
+  #else
   #include <tonemapping_fragment>
+  #endif
   #include <colorspace_fragment>
 }`;
 export function addPile(
@@ -217,11 +269,18 @@ export function addPile(
   geometry.computeBoundingSphere();
   g.boundingSphere = geometry.boundingSphere.clone();
   g.boundingSphere.radius += length * 2;
+  const fabricMaterial =
+    materialIndex === undefined ? mesh.material : mesh.material[materialIndex];
+  const chromaBoost = fabricChromaBoosts.get(fabricMaterial);
+  const defines = {};
+  if (offsets) defines.MOUTH_MORPH = 1;
+  if (chromaBoost) defines.GRADE_FLEECE = 1;
   const mat = new T.ShaderMaterial({
     name: "Groomed fleece GLSL",
-    defines: offsets ? { MOUTH_MORPH: 1 } : {},
+    defines,
     uniforms: {
       fiberColor: { value: new T.Color(color) },
+      genieChromaBoost: { value: chromaBoost ?? 0 },
       pileLength: { value: length },
       pileWidth: { value: width },
       mouthRelax: { value: 0 },
